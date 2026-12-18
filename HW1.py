@@ -640,7 +640,7 @@ def q3_c():
     return random_amp_anna_phase, anna_amp_random_phase
 
 
-def shift_fractional(img, dx, dy, wrap=True):
+def shift_fractional(img, dx, dy, wrap=False):
     """Shift img by (dx, dy) with dx, dy in [0, 1) using bilinear interpolation.
 
     dx moves the content along the columns (x axis) and dy along the rows (y axis).
@@ -651,9 +651,10 @@ def shift_fractional(img, dx, dy, wrap=True):
         g = (1-dx)(1-dy) f(y, x) + dx (1-dy) f(y, x-1)
           + (1-dx) dy f(y-1, x) + dx dy f(y-1, x-1)
 
-    With wrap=True the image is treated as periodic (circular shift), so no
-    content is lost. With wrap=False pixels that come from outside the image
-    are set to 0. The output has the same shape as the input.
+    Pixels whose source lies outside the image are set to 0 (wrap=False, the
+    default): interpolation is only defined inside the image, and the output
+    keeps the input shape. wrap=True instead treats the image as periodic
+    (circular shift); it is kept only for comparison.
     """
     if not (0 <= dx < 1 and 0 <= dy < 1):
         raise ValueError("dx and dy must be in [0, 1)")
@@ -676,7 +677,7 @@ def shift_fractional(img, dx, dy, wrap=True):
             + dx * dy * up_left)
 
 
-def shift_image(img, dx, dy, wrap=True):
+def shift_image(img, dx, dy, wrap=False):
     """Shift img by an arbitrary real (dx, dy).
 
     The shift is split into an integer part, done by moving whole pixels, and a
@@ -734,23 +735,19 @@ def q4_c():
     img = load_gray("cameraman.jpg") / 255
     dx, dy = 170.3, 130.8
 
-    shifted_wrap = shift_image(img, dx, dy, wrap=True)
-    shifted_zero = shift_image(img, dx, dy, wrap=False)
+    shifted = shift_image(img, dx, dy)
 
-    fig, axes = plt.subplots(1, 3, figsize=(15, 6))
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5.5))
     axes[0].imshow(img, cmap="gray", vmin=0, vmax=1)
     axes[0].set_title(f"Original ({img.shape[1]}x{img.shape[0]})")
     axes[0].axis("off")
-    axes[1].imshow(shifted_wrap, cmap="gray", vmin=0, vmax=1)
-    axes[1].set_title(f"Shifted by [{dx}, {dy}] - circular")
+    axes[1].imshow(shifted, cmap="gray", vmin=0, vmax=1)
+    axes[1].set_title(f"Shifted by [dx, dy] = [{dx}, {dy}] (same size, zero fill)")
     axes[1].axis("off")
-    axes[2].imshow(shifted_zero, cmap="gray", vmin=0, vmax=1)
-    axes[2].set_title(f"Shifted by [{dx}, {dy}] - zero fill")
-    axes[2].axis("off")
     plt.tight_layout()
     plt.show()
 
-    return shifted_wrap
+    return shifted
 
 
 def make_mask1(shape, center=(250, 235), radius=120):
