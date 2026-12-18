@@ -4,6 +4,17 @@ import numpy as np
 from PIL import Image
 
 
+def load_gray(path, dtype=np.float64):
+    """Load an image file as a 2D grayscale array in [0, 255]."""
+    return np.array(Image.open(path).convert("L"), dtype=dtype)
+
+
+def show(ax, img, title, **imshow_kwargs):
+    """Draw a grayscale image on ax with a title and no axis ticks."""
+    ax.imshow(img, cmap="gray", **imshow_kwargs)
+    ax.set_title(title)
+    ax.axis("off")
+
 
 def q1_a():
     C = 1
@@ -32,7 +43,7 @@ def q1_a():
     plt.show()
 
 def q1_b():
-    img = np.array(Image.open("mri_spine.jpg").convert("L"))
+    img = load_gray("mri_spine.jpg", dtype=np.uint8)
 
     GAMMA = 0.4
     C = 1
@@ -88,7 +99,7 @@ def q1_b():
     plt.show()
 
 def q1_c():
-    img = np.array(Image.open("mri_spine.jpg").convert("L"))
+    img = load_gray("mri_spine.jpg", dtype=np.uint8)
 
     height, width = img.shape
     img_hist = np.zeros(256)
@@ -139,7 +150,7 @@ def q1_c():
 
 def q1_d(img=None, T=5, show_plot=True):
   if img is None:
-    img = np.array(Image.open("mri_spine.jpg").convert("L"))
+    img = load_gray("mri_spine.jpg", dtype=np.uint8)
 
   height, width = img.shape
   img_hist = np.zeros(256)
@@ -194,7 +205,7 @@ def q1_d(img=None, T=5, show_plot=True):
   return out_img, img_hist
 
 def q1_e():
-  img = np.array(Image.open("mri_spine.jpg").convert("L"))
+  img = load_gray("mri_spine.jpg", dtype=np.uint8)
   height, width = img.shape
 
   rows = [0, int(0.33 * height), int(0.66 * height), height]
@@ -227,7 +238,7 @@ def q1_e():
   plt.show()
 
 def q2_a():
-  img = np.array(Image.open("Uma.jpg").convert("L"))
+  img = load_gray("Uma.jpg", dtype=np.uint8)
 
   F = np.fft.fft2(img)
   F_shift = np.fft.fftshift(F)
@@ -251,7 +262,7 @@ def q2_a():
   plt.show()
 
 def q2_b():
-  img = np.array(Image.open("Uma.jpg").convert("L"))
+  img = load_gray("Uma.jpg", dtype=np.uint8)
   F_shifted = np.fft.fftshift(np.fft.fft2(img))
 
   rows, cols = F_shifted.shape
@@ -291,7 +302,7 @@ def q2_b():
   plt.show()
 
 def q2_c():
-  img = np.array(Image.open("Uma.jpg").convert("L"))
+  img = load_gray("Uma.jpg", dtype=np.uint8)
 
   F = np.fft.fft2(img)
   F_shift = np.fft.fftshift(F)
@@ -305,7 +316,7 @@ def q2_c():
   return dominant_cols
 
 def q2_d():
-  img = np.array(Image.open("Uma.jpg").convert("L"))
+  img = load_gray("Uma.jpg", dtype=np.uint8)
 
   F = np.fft.fft2(img)
   F_shift = np.fft.fftshift(F)
@@ -319,7 +330,7 @@ def q2_d():
   return dominant_rows
 
 def q2_e():
-  img = np.array(Image.open("Uma.jpg").convert("L"))
+  img = load_gray("Uma.jpg", dtype=np.uint8)
   F_shifted = np.fft.fftshift(np.fft.fft2(img))
   magnitude_spectrum = np.abs(F_shifted)
 
@@ -358,7 +369,7 @@ def q2_e():
   plt.show()
 
 def q2_f():
-  img = np.array(Image.open("Uma.jpg").convert("L"))
+  img = load_gray("Uma.jpg", dtype=np.uint8)
   F_shifted = np.fft.fftshift(np.fft.fft2(img))
   magnitude_spectrum = np.abs(F_shifted)
 
@@ -427,7 +438,7 @@ def opening(img, se):
 def closing(img, se):
   return erode(dilate(img, se), se)
 def q5_a_a():
-  img = np.array(Image.open("crazyBioComp.jpg").convert("L"),dtype=np.float64)
+  img = load_gray("crazyBioComp.jpg")
 
   square = np.ones((9, 9), dtype=bool)
   vertical_line = np.ones((15, 1), dtype=bool)
@@ -463,7 +474,7 @@ def q5_a_a():
   plt.show()
 
 def q5_a_b():
-    img = np.array(Image.open("keyboard.jpg").convert("L"), dtype=np.float64)
+    img = load_gray("keyboard.jpg")
 
     plt.figure(figsize=(8, 6))
     plt.imshow(img, cmap="gray", vmin=0, vmax=255)
@@ -473,7 +484,7 @@ def q5_a_b():
     plt.show()
 
 def q5_a_c():
-    img = np.array(Image.open("keyboard.jpg").convert("L"), dtype=np.float64)
+    img = load_gray("keyboard.jpg")
 
     vertical_line = np.ones((8, 1), dtype=bool)
     horizontal_line = np.ones((1, 8), dtype=bool)
@@ -496,7 +507,7 @@ def q5_a_c():
     plt.show()
 
 def q5_a_d():
-    img = np.array(Image.open("keyboard.jpg").convert("L"), dtype=np.float64) / 255
+    img = load_gray("keyboard.jpg") / 255
 
     vertical_line = np.ones((8, 1), dtype=bool)
     horizontal_line = np.ones((1, 8), dtype=bool)
@@ -519,18 +530,6 @@ def q5_a_d():
 
     plt.tight_layout()
     plt.show()
-
-def show(ax, img, title, **imshow_kwargs):
-    """Draw a grayscale image on ax with a title and no axis ticks."""
-    ax.imshow(img, cmap="gray", **imshow_kwargs)
-    ax.set_title(title)
-    ax.axis("off")
-
-
-def load_gray(path, dtype=np.float64):
-    """Load an image file as a 2D grayscale array in [0, 255]."""
-    return np.array(Image.open(path).convert("L"), dtype=dtype)
-
 
 def fft_amplitude_phase(img):
     """Return the 2D FFT of img (unshifted) together with its amplitude and phase."""
