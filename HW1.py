@@ -303,39 +303,23 @@ def q2_f():
 
 
 def erode(img, se):
-  H, W = img.shape
-  kh, kw = se.shape
-  pad_h = kh // 2
-  pad_w = kw // 2
+  """Grayscale erosion (minimum over the structuring element se, a boolean array)."""
+  return cv2.erode(img, se.astype(np.uint8))
 
-  padded = np.pad(img, ((pad_h, pad_h), (pad_w, pad_w)), mode="edge")
-  out = np.zeros((H, W))
 
-  for i in range(H):
-    for j in range(W):
-      window = padded[i : i + kh, j : j + kw]
-      out[i, j] = np.min(window[se])
-
-  return out
 def dilate(img, se):
-  H, W = img.shape
-  kh, kw = se.shape
-  pad_h = kh // 2
-  pad_w = kw // 2
+  """Grayscale dilation (maximum over the structuring element se, a boolean array)."""
+  return cv2.dilate(img, se.astype(np.uint8))
 
-  padded = np.pad(img, ((pad_h, pad_h), (pad_w, pad_w)), mode="edge")
-  out = np.zeros((H, W))
 
-  for i in range(H):
-    for j in range(W):
-      window = padded[i : i + kh, j : j + kw]
-      out[i, j] = np.max(window[se])
-
-  return out
 def opening(img, se):
   return dilate(erode(img, se), se)
+
+
 def closing(img, se):
   return erode(dilate(img, se), se)
+
+
 def q5_a_a():
   img = load_gray("crazyBioComp.jpg")
 
