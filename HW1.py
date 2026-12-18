@@ -520,6 +520,13 @@ def q5_a_d():
     plt.tight_layout()
     plt.show()
 
+def show(ax, img, title, **imshow_kwargs):
+    """Draw a grayscale image on ax with a title and no axis ticks."""
+    ax.imshow(img, cmap="gray", **imshow_kwargs)
+    ax.set_title(title)
+    ax.axis("off")
+
+
 def load_gray(path, dtype=np.float64):
     """Load an image file as a 2D grayscale array in [0, 255]."""
     return np.array(Image.open(path).convert("L"), dtype=dtype)
@@ -542,9 +549,7 @@ def q3_a():
     items = [("Anna", anna, amp_anna, phase_anna), ("Cat", cat, amp_cat, phase_cat)]
 
     for row, (name, img, amp, phase) in enumerate(items):
-        axes[row, 0].imshow(img, cmap="gray", vmin=0, vmax=255)
-        axes[row, 0].set_title(f"{name} - Original")
-        axes[row, 0].axis("off")
+        show(axes[row, 0], img, f"{name} - Original", vmin=0, vmax=255)
 
         # fftshift is applied to a copy for display only (DC term at the center);
         # the spectra themselves stay unshifted for later use.
@@ -585,21 +590,13 @@ def q3_b():
 
     fig, axes = plt.subplots(2, 2, figsize=(10, 10))
 
-    axes[0, 0].imshow(anna, cmap="gray", vmin=0, vmax=255)
-    axes[0, 0].set_title("Anna - Original")
-    axes[0, 0].axis("off")
+    show(axes[0, 0], anna, "Anna - Original", vmin=0, vmax=255)
 
-    axes[0, 1].imshow(cat, cmap="gray", vmin=0, vmax=255)
-    axes[0, 1].set_title("Cat - Original")
-    axes[0, 1].axis("off")
+    show(axes[0, 1], cat, "Cat - Original", vmin=0, vmax=255)
 
-    axes[1, 0].imshow(anna_amp_cat_phase, cmap="gray")
-    axes[1, 0].set_title("Anna Amplitude + Cat Phase")
-    axes[1, 0].axis("off")
+    show(axes[1, 0], anna_amp_cat_phase, "Anna Amplitude + Cat Phase")
 
-    axes[1, 1].imshow(cat_amp_anna_phase, cmap="gray")
-    axes[1, 1].set_title("Cat Amplitude + Anna Phase")
-    axes[1, 1].axis("off")
+    show(axes[1, 1], cat_amp_anna_phase, "Cat Amplitude + Anna Phase")
 
     plt.tight_layout()
     plt.show()
@@ -622,17 +619,11 @@ def q3_c():
 
     fig, axes = plt.subplots(1, 3, figsize=(15, 6))
 
-    axes[0].imshow(anna, cmap="gray", vmin=0, vmax=255)
-    axes[0].set_title("Anna - Original")
-    axes[0].axis("off")
+    show(axes[0], anna, "Anna - Original", vmin=0, vmax=255)
 
-    axes[1].imshow(random_amp_anna_phase, cmap="gray")
-    axes[1].set_title("Random Amplitude + Anna Phase")
-    axes[1].axis("off")
+    show(axes[1], random_amp_anna_phase, "Random Amplitude + Anna Phase")
 
-    axes[2].imshow(anna_amp_random_phase, cmap="gray")
-    axes[2].set_title("Anna Amplitude + Random Phase")
-    axes[2].axis("off")
+    show(axes[2], anna_amp_random_phase, "Anna Amplitude + Random Phase")
 
     plt.tight_layout()
     plt.show()
@@ -705,12 +696,8 @@ def q4_a():
     shifted = shift_fractional(img, 0.5, 0.5)
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 5.5))
-    axes[0].imshow(img, cmap="gray", vmin=0, vmax=1)
-    axes[0].set_title("Original")
-    axes[0].axis("off")
-    axes[1].imshow(shifted, cmap="gray", vmin=0, vmax=1)
-    axes[1].set_title("Shifted by [dx, dy] = [0.5, 0.5] (bilinear)")
-    axes[1].axis("off")
+    show(axes[0], img, "Original", vmin=0, vmax=1)
+    show(axes[1], shifted, "Shifted by [dx, dy] = [0.5, 0.5] (bilinear)", vmin=0, vmax=1)
     plt.tight_layout()
     plt.show()
 
@@ -721,12 +708,8 @@ def q4_b():
     shifted = shift_image(img, 20.5, -10.25)
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 5.5))
-    axes[0].imshow(img, cmap="gray", vmin=0, vmax=1)
-    axes[0].set_title("Original")
-    axes[0].axis("off")
-    axes[1].imshow(shifted, cmap="gray", vmin=0, vmax=1)
-    axes[1].set_title("Shifted by [dx, dy] = [20.5, -10.25]")
-    axes[1].axis("off")
+    show(axes[0], img, "Original", vmin=0, vmax=1)
+    show(axes[1], shifted, "Shifted by [dx, dy] = [20.5, -10.25]", vmin=0, vmax=1)
     plt.tight_layout()
     plt.show()
 
@@ -738,12 +721,8 @@ def q4_c():
     shifted = shift_image(img, dx, dy)
 
     fig, axes = plt.subplots(1, 2, figsize=(10, 5.5))
-    axes[0].imshow(img, cmap="gray", vmin=0, vmax=1)
-    axes[0].set_title(f"Original ({img.shape[1]}x{img.shape[0]})")
-    axes[0].axis("off")
-    axes[1].imshow(shifted, cmap="gray", vmin=0, vmax=1)
-    axes[1].set_title(f"Shifted by [dx, dy] = [{dx}, {dy}] (same size, zero fill)")
-    axes[1].axis("off")
+    show(axes[0], img, f"Original ({img.shape[1]}x{img.shape[0]})", vmin=0, vmax=1)
+    show(axes[1], shifted, f"Shifted by [dx, dy] = [{dx}, {dy}] (same size, zero fill)", vmin=0, vmax=1)
     plt.tight_layout()
     plt.show()
 
@@ -767,10 +746,8 @@ def q4_d():
     brad = plt.imread("Brad.jpg")
     mask1 = make_mask1(brad.shape)
 
-    plt.figure(figsize=(6, 6))
-    plt.imshow(mask1, cmap="gray", vmin=0, vmax=1)
-    plt.title("mask1 - Lower Half-Disc Around the Face")
-    plt.axis("off")
+    fig, ax = plt.subplots(figsize=(6, 6))
+    show(ax, mask1, "mask1 - Lower Half-Disc Around the Face", vmin=0, vmax=1)
     plt.tight_layout()
     plt.show()
 
@@ -786,10 +763,8 @@ def get_brad_win():
 def q4_e():
     brad_win = get_brad_win()
 
-    plt.figure(figsize=(6, 6))
-    plt.imshow(brad_win, cmap="gray", vmin=0, vmax=1)
-    plt.title("brad_win - Brad Masked by mask1")
-    plt.axis("off")
+    fig, ax = plt.subplots(figsize=(6, 6))
+    show(ax, brad_win, "brad_win - Brad Masked by mask1", vmin=0, vmax=1)
     plt.tight_layout()
     plt.show()
 
@@ -853,9 +828,7 @@ def show_rotations(brad_win, rotate_fn, method_name):
     # smoothing would hide the staircase edges we want to look at.
     for ax, angle in zip(axes, angles):
         rotated = rotate_fn(brad_win, angle)
-        ax.imshow(rotated[BRAD_VIEW], cmap="gray", vmin=0, vmax=1, interpolation="nearest")
-        ax.set_title(f"Rotated {angle} deg - {method_name}")
-        ax.axis("off")
+        show(ax, rotated[BRAD_VIEW], f"Rotated {angle} deg - {method_name}", vmin=0, vmax=1, interpolation="nearest")
 
     plt.tight_layout()
     plt.show()
@@ -939,17 +912,11 @@ def q5_b_e():
 
     fig, axes = plt.subplots(3, 1, figsize=(12, 15))
 
-    axes[0].imshow(binary_img, cmap="gray", vmin=0, vmax=1)
-    axes[0].set_title("Binary Image from 5.d")
-    axes[0].axis("off")
+    show(axes[0], binary_img, "Binary Image from 5.d", vmin=0, vmax=1)
 
-    axes[1].imshow(inverted, cmap="gray", vmin=0, vmax=1)
-    axes[1].set_title("Logical NOT")
-    axes[1].axis("off")
+    show(axes[1], inverted, "Logical NOT", vmin=0, vmax=1)
 
-    axes[2].imshow(filtered, cmap="gray", vmin=0, vmax=1)
-    axes[2].set_title("Median Filter 8x8")
-    axes[2].axis("off")
+    show(axes[2], filtered, "Median Filter 8x8", vmin=0, vmax=1)
 
     plt.tight_layout()
     plt.show()
@@ -969,13 +936,9 @@ def q5_c_f():
 
     fig, axes = plt.subplots(2, 1, figsize=(12, 10))
 
-    axes[0].imshow(filtered, cmap="gray", vmin=0, vmax=1)
-    axes[0].set_title("Median Filtered Keys (5.e)")
-    axes[0].axis("off")
+    show(axes[0], filtered, "Median Filtered Keys (5.e)", vmin=0, vmax=1)
 
-    axes[1].imshow(eroded, cmap="gray", vmin=0, vmax=1)
-    axes[1].set_title("Eroded with 8x8 Square")
-    axes[1].axis("off")
+    show(axes[1], eroded, "Eroded with 8x8 Square", vmin=0, vmax=1)
 
     plt.tight_layout()
     plt.show()
@@ -1009,13 +972,9 @@ def q5_c_g():
 
     fig, axes = plt.subplots(2, 1, figsize=(12, 10))
 
-    axes[0].imshow(keys_only, cmap="gray", vmin=0, vmax=255)
-    axes[0].set_title("Original x Eroded Mask (uint8)")
-    axes[0].axis("off")
+    show(axes[0], keys_only, "Original x Eroded Mask (uint8)", vmin=0, vmax=255)
 
-    axes[1].imshow(sharpened, cmap="gray", vmin=0, vmax=255)
-    axes[1].set_title("Sharpened (Unsharp Mask, radius=1, amount=0.8)")
-    axes[1].axis("off")
+    show(axes[1], sharpened, "Sharpened (Unsharp Mask, radius=1, amount=0.8)", vmin=0, vmax=255)
 
     plt.tight_layout()
     plt.show()
@@ -1045,9 +1004,7 @@ def q5_c_h():
     axes[0].set_ylabel("count")
     axes[0].legend()
 
-    axes[1].imshow(letters, cmap="gray", vmin=0, vmax=1)
-    axes[1].set_title(f"Final Result - Letters Only (threshold T = {T})")
-    axes[1].axis("off")
+    show(axes[1], letters, f"Final Result - Letters Only (threshold T = {T})", vmin=0, vmax=1)
 
     plt.tight_layout()
     plt.show()
