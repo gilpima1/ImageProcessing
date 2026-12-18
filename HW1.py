@@ -32,10 +32,10 @@ def q1_a():
     r_transformed = r * transformation
 
     plt.figure(figsize=(9,6))
-    for i in range(len(GAMMA)):
-        s_transformed = C * r_transformed**GAMMA[i]
+    for gamma in GAMMA:
+        s_transformed = C * r_transformed**gamma
         s = s_transformed * reverse_transformation
-        plt.plot(r, s, label=f"$\\gamma = {GAMMA[i]}$")
+        plt.plot(r, s, label=f"$\\gamma = {gamma}$")
 
     plt.xlabel('r')
     plt.ylabel('s(r)')
@@ -46,6 +46,7 @@ def q1_a():
     plt.legend()
     plt.tight_layout()
     plt.show()
+
 
 def q1_b():
     img = load_gray("mri_spine.jpg", dtype=np.uint8)
@@ -85,6 +86,7 @@ def q1_b():
     plt.tight_layout()
     plt.show()
 
+
 def q1_c():
     img = load_gray("mri_spine.jpg", dtype=np.uint8)
 
@@ -115,240 +117,244 @@ def q1_c():
     plt.tight_layout()
     plt.show()
 
+
 def q1_d(img=None, T=5, show_plot=True):
-  if img is None:
+    if img is None:
+        img = load_gray("mri_spine.jpg", dtype=np.uint8)
+
+    img_hist = histogram(img)
+
+    # Cumulative distribution over the gray levels above T only; levels <= T
+    # are left unchanged by the LUT.
+    counter = img_hist[T + 1:].sum()
+    cdf = np.zeros(256)
+    cdf[T + 1:] = np.cumsum(img_hist[T + 1:])
+    if counter > 0:
+        cdf = cdf / counter
+
+    LUT = np.round(cdf * 255)
+    LUT[: T + 1] = np.arange(T + 1)
+
+    out_img = LUT[img]
+
+    if show_plot:
+        out_img_hist = histogram(out_img)
+
+        r = np.arange(256)
+        fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+
+        axes[0].plot(r, LUT)
+        axes[0].set_title("LUT")
+        axes[0].set_xlabel("r")
+        axes[0].set_ylabel("s(r)")
+        axes[0].set_xlim(0, 255)
+        axes[0].set_ylim(0, 255)
+        axes[0].grid(True, alpha=0.3)
+
+        show(axes[1], out_img, f"Thresholded Equalized Image (T={T})", vmin=0, vmax=255)
+
+        axes[2].bar(r, out_img_hist, width=1)
+        axes[2].set_title("Equalized Histogram")
+        axes[2].set_xlim(-5, 260)
+
+        plt.tight_layout()
+        plt.show()
+
+    return out_img, img_hist
+
+
+def q1_e():
     img = load_gray("mri_spine.jpg", dtype=np.uint8)
+    height, width = img.shape
 
-  img_hist = histogram(img)
+    rows = [0, int(0.33 * height), int(0.66 * height), height]
+    cols = [0, int(0.35 * width), int(0.78 * width), width]
 
-  # Cumulative distribution over the gray levels above T only; levels <= T
-  # are left unchanged by the LUT.
-  counter = img_hist[T + 1:].sum()
-  cdf = np.zeros(256)
-  cdf[T + 1:] = np.cumsum(img_hist[T + 1:])
-  if counter > 0:
-    cdf = cdf / counter
+    T_vals = [[10, 6, 8], [10, 5, 8], [10, 5, 8]]
 
-  LUT = np.round(cdf * 255)
-  LUT[: T + 1] = np.arange(T + 1)
-
-  out_img = LUT[img]
-
-  if show_plot:
-    out_img_hist = histogram(out_img)
-
+    out_img = np.zeros((height, width))
     r = np.arange(256)
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+    fig, axes = plt.subplots(3, 3, figsize=(14, 10))
 
-    axes[0].plot(r, LUT)
-    axes[0].set_title("LUT")
-    axes[0].set_xlabel("r")
-    axes[0].set_ylabel("s(r)")
-    axes[0].set_xlim(0, 255)
-    axes[0].set_ylim(0, 255)
-    axes[0].grid(True, alpha=0.3)
+    for bi in range(3):
+        for bj in range(3):
+            block = img[rows[bi] : rows[bi + 1], cols[bj] : cols[bj + 1]]
+            T = T_vals[bi][bj]
+            out_block, hist = q1_d(block, T, show_plot=False)
+            out_img[rows[bi] : rows[bi + 1], cols[bj] : cols[bj + 1]] = out_block
 
-    show(axes[1], out_img, f"Thresholded Equalized Image (T={T})", vmin=0, vmax=255)
-
-    axes[2].bar(r, out_img_hist, width=1)
-    axes[2].set_title("Equalized Histogram")
-    axes[2].set_xlim(-5, 260)
+            axes[bi, bj].bar(r, hist, width=1)
+            axes[bi, bj].set_title(f"Block ({bi+1},{bj+1}) - T={T}")
+            axes[bi, bj].set_xlim(-5, 260)
 
     plt.tight_layout()
     plt.show()
 
-  return out_img, img_hist
+    fig, ax = plt.subplots(figsize=(6, 6))
+    show(ax, out_img, "Block-wise Thresholded Equalization", vmin=0, vmax=255)
+    plt.show()
 
-def q1_e():
-  img = load_gray("mri_spine.jpg", dtype=np.uint8)
-  height, width = img.shape
-
-  rows = [0, int(0.33 * height), int(0.66 * height), height]
-  cols = [0, int(0.35 * width), int(0.78 * width), width]
-
-  T_vals = [[10, 6, 8], [10, 5, 8], [10, 5, 8]]
-
-  out_img = np.zeros((height, width))
-  r = np.arange(256)
-  fig, axes = plt.subplots(3, 3, figsize=(14, 10))
-
-  for bi in range(3):
-    for bj in range(3):
-      block = img[rows[bi] : rows[bi + 1], cols[bj] : cols[bj + 1]]
-      T = T_vals[bi][bj]
-      out_block, hist = q1_d(block, T, show_plot=False)
-      out_img[rows[bi] : rows[bi + 1], cols[bj] : cols[bj + 1]] = out_block
-
-      axes[bi, bj].bar(r, hist, width=1)
-      axes[bi, bj].set_title(f"Block ({bi+1},{bj+1}) - T={T}")
-      axes[bi, bj].set_xlim(-5, 260)
-
-  plt.tight_layout()
-  plt.show()
-
-  fig, ax = plt.subplots(figsize=(6, 6))
-  show(ax, out_img, "Block-wise Thresholded Equalization", vmin=0, vmax=255)
-  plt.show()
 
 def uma_spectrum():
-  """Uma.jpg (uint8) with its fftshift-ed 2D FFT and the magnitude of that spectrum."""
-  img = load_gray("Uma.jpg", dtype=np.uint8)
-  F_shifted = np.fft.fftshift(np.fft.fft2(img))
-  return img, F_shifted, np.abs(F_shifted)
+    """Uma.jpg (uint8) with its fftshift-ed 2D FFT and the magnitude of that spectrum."""
+    img = load_gray("Uma.jpg", dtype=np.uint8)
+    F_shifted = np.fft.fftshift(np.fft.fft2(img))
+    return img, F_shifted, np.abs(F_shifted)
 
 
 def dominant_indices(magnitude, axis, frac=0.05):
-  """Indices of the `frac` most dominant lines of the spectrum: columns for
-  axis=0, rows for axis=1, ranked by the sum of the magnitude along the line."""
-  line_sums = np.sum(magnitude, axis=axis)
-  count = int(np.round(frac * len(line_sums)))
-  return np.argsort(line_sums)[::-1][:count]
+    """Indices of the `frac` most dominant lines of the spectrum: columns for
+    axis=0, rows for axis=1, ranked by the sum of the magnitude along the line."""
+    line_sums = np.sum(magnitude, axis=axis)
+    count = int(np.round(frac * len(line_sums)))
+    return np.argsort(line_sums)[::-1][:count]
 
 
 def show_filtered_spectrum(F_filtered, title):
-  """Three panels: magnitude of the filtered (shifted) spectrum, its log, and
-  the image reconstructed from it by the inverse FFT."""
-  img_reconstructed = np.abs(np.fft.ifft2(np.fft.ifftshift(F_filtered)))
+    """Three panels: magnitude of the filtered (shifted) spectrum, its log, and
+    the image reconstructed from it by the inverse FFT."""
+    img_reconstructed = np.abs(np.fft.ifft2(np.fft.ifftshift(F_filtered)))
 
-  fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+    fig, axes = plt.subplots(1, 3, figsize=(16, 5))
 
-  axes[0].imshow(np.abs(F_filtered), cmap="gray")
-  axes[0].set_title(title)
-  axes[0].set_xlabel("u")
-  axes[0].set_ylabel("v")
+    axes[0].imshow(np.abs(F_filtered), cmap="gray")
+    axes[0].set_title(title)
+    axes[0].set_xlabel("u")
+    axes[0].set_ylabel("v")
 
-  axes[1].imshow(np.log(1 + np.abs(F_filtered)), cmap="gray")
-  axes[1].set_title("Filtered 2D FFT Log Magnitude")
-  axes[1].set_xlabel("u")
-  axes[1].set_ylabel("v")
+    axes[1].imshow(np.log(1 + np.abs(F_filtered)), cmap="gray")
+    axes[1].set_title("Filtered 2D FFT Log Magnitude")
+    axes[1].set_xlabel("u")
+    axes[1].set_ylabel("v")
 
-  axes[2].imshow(img_reconstructed, cmap="gray", vmin=0, vmax=255)
-  axes[2].set_title("Reconstructed Image (Inverse FFT)")
-  axes[2].set_xlabel("X")
-  axes[2].set_ylabel("Y")
+    axes[2].imshow(img_reconstructed, cmap="gray", vmin=0, vmax=255)
+    axes[2].set_title("Reconstructed Image (Inverse FFT)")
+    axes[2].set_xlabel("X")
+    axes[2].set_ylabel("Y")
 
-  plt.tight_layout()
-  plt.show()
+    plt.tight_layout()
+    plt.show()
 
 
 def q2_a():
-  img, F_shifted, magnitude_spectrum = uma_spectrum()
+    img, F_shifted, magnitude_spectrum = uma_spectrum()
 
-  fig, axes = plt.subplots(1, 3, figsize=(15, 4))
-  show(axes[0], img, "Original Image", vmin=0, vmax=255)
-  show(axes[1], magnitude_spectrum, "Fourier Magnitude Spectrum")
-  show(axes[2], np.log(1 + magnitude_spectrum), "Fourier Log Magnitude Spectrum")
-  plt.tight_layout()
-  plt.show()
+    fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+    show(axes[0], img, "Original Image", vmin=0, vmax=255)
+    show(axes[1], magnitude_spectrum, "Fourier Magnitude Spectrum")
+    show(axes[2], np.log(1 + magnitude_spectrum), "Fourier Log Magnitude Spectrum")
+    plt.tight_layout()
+    plt.show()
 
 
 def q2_b():
-  _, F_shifted, _ = uma_spectrum()
+    _, F_shifted, _ = uma_spectrum()
 
-  rows, cols = F_shifted.shape
-  center_r, center_c = rows // 2, cols // 2
-  band_r = int(np.round(0.05 * rows))
-  band_c = int(np.round(0.05 * cols))
+    rows, cols = F_shifted.shape
+    center_r, center_c = rows // 2, cols // 2
+    band_r = int(np.round(0.05 * rows))
+    band_c = int(np.round(0.05 * cols))
 
-  r_start = center_r - band_r // 2
-  r_end = r_start + band_r
-  c_start = center_c - band_c // 2
-  c_end = c_start + band_c
+    r_start = center_r - band_r // 2
+    r_end = r_start + band_r
+    c_start = center_c - band_c // 2
+    c_end = c_start + band_c
 
-  F_filtered = np.zeros_like(F_shifted, dtype=complex)
-  F_filtered[r_start:r_end, :] = F_shifted[r_start:r_end, :]
-  F_filtered[:, c_start:c_end] = F_shifted[:, c_start:c_end]
+    F_filtered = np.zeros_like(F_shifted, dtype=complex)
+    F_filtered[r_start:r_end, :] = F_shifted[r_start:r_end, :]
+    F_filtered[:, c_start:c_end] = F_shifted[:, c_start:c_end]
 
-  show_filtered_spectrum(F_filtered, "Filtered 2D FFT Magnitude (5% Low Freqs)")
+    show_filtered_spectrum(F_filtered, "Filtered 2D FFT Magnitude (5% Low Freqs)")
 
 
 def q2_c():
-  _, _, magnitude_spectrum = uma_spectrum()
-  dominant_cols = dominant_indices(magnitude_spectrum, axis=0)
-  print(dominant_cols)
-  return dominant_cols
+    _, _, magnitude_spectrum = uma_spectrum()
+    dominant_cols = dominant_indices(magnitude_spectrum, axis=0)
+    print(dominant_cols)
+    return dominant_cols
 
 
 def q2_d():
-  _, _, magnitude_spectrum = uma_spectrum()
-  dominant_rows = dominant_indices(magnitude_spectrum, axis=1)
-  print(dominant_rows)
-  return dominant_rows
+    _, _, magnitude_spectrum = uma_spectrum()
+    dominant_rows = dominant_indices(magnitude_spectrum, axis=1)
+    print(dominant_rows)
+    return dominant_rows
 
 
 def q2_e():
-  _, F_shifted, magnitude_spectrum = uma_spectrum()
-  dominant_cols = dominant_indices(magnitude_spectrum, axis=0)
-  dominant_rows = dominant_indices(magnitude_spectrum, axis=1)
+    _, F_shifted, magnitude_spectrum = uma_spectrum()
+    dominant_cols = dominant_indices(magnitude_spectrum, axis=0)
+    dominant_rows = dominant_indices(magnitude_spectrum, axis=1)
 
-  F_filtered = np.zeros_like(F_shifted, dtype=complex)
-  F_filtered[dominant_rows, :] = F_shifted[dominant_rows, :]
-  F_filtered[:, dominant_cols] = F_shifted[:, dominant_cols]
+    F_filtered = np.zeros_like(F_shifted, dtype=complex)
+    F_filtered[dominant_rows, :] = F_shifted[dominant_rows, :]
+    F_filtered[:, dominant_cols] = F_shifted[:, dominant_cols]
 
-  show_filtered_spectrum(F_filtered, "Filtered 2D FFT Magnitude (Dominant Rows & Cols)")
+    show_filtered_spectrum(F_filtered, "Filtered 2D FFT Magnitude (Dominant Rows & Cols)")
 
 
 def q2_f():
-  _, F_shifted, magnitude_spectrum = uma_spectrum()
+    _, F_shifted, magnitude_spectrum = uma_spectrum()
 
-  num_keep = int(np.round(0.10 * magnitude_spectrum.size))
-  flat_indices = np.argsort(magnitude_spectrum.ravel())[::-1][:num_keep]
+    num_keep = int(np.round(0.10 * magnitude_spectrum.size))
+    flat_indices = np.argsort(magnitude_spectrum.ravel())[::-1][:num_keep]
 
-  mask = np.zeros(magnitude_spectrum.size, dtype=bool)
-  mask[flat_indices] = True
-  mask = mask.reshape(magnitude_spectrum.shape)
+    mask = np.zeros(magnitude_spectrum.size, dtype=bool)
+    mask[flat_indices] = True
+    mask = mask.reshape(magnitude_spectrum.shape)
 
-  F_filtered = np.where(mask, F_shifted, 0)
-  show_filtered_spectrum(F_filtered, "Filtered 2D FFT Magnitude (Top 10% 2D Freqs)")
+    F_filtered = np.where(mask, F_shifted, 0)
+    show_filtered_spectrum(F_filtered, "Filtered 2D FFT Magnitude (Top 10% 2D Freqs)")
 
 
 def erode(img, se):
-  """Grayscale erosion (minimum over the structuring element se, a boolean array)."""
-  return cv2.erode(img, se.astype(np.uint8))
+    """Grayscale erosion (minimum over the structuring element se, a boolean array)."""
+    return cv2.erode(img, se.astype(np.uint8))
 
 
 def dilate(img, se):
-  """Grayscale dilation (maximum over the structuring element se, a boolean array)."""
-  return cv2.dilate(img, se.astype(np.uint8))
+    """Grayscale dilation (maximum over the structuring element se, a boolean array)."""
+    return cv2.dilate(img, se.astype(np.uint8))
 
 
 def opening(img, se):
-  return dilate(erode(img, se), se)
+    return dilate(erode(img, se), se)
 
 
 def closing(img, se):
-  return erode(dilate(img, se), se)
+    return erode(dilate(img, se), se)
 
 
 def q5_a_a():
-  img = load_gray("crazyBioComp.jpg")
+    img = load_gray("crazyBioComp.jpg")
 
-  square = np.ones((9, 9), dtype=bool)
-  vertical_line = np.ones((15, 1), dtype=bool)
-  horizontal_line = np.ones((1, 15), dtype=bool)
+    square = np.ones((9, 9), dtype=bool)
+    vertical_line = np.ones((15, 1), dtype=bool)
+    horizontal_line = np.ones((1, 15), dtype=bool)
 
-  elements = [square, vertical_line, horizontal_line]
-  names = ["Square 9x9", "Vertical Line 15x1", "Horizontal Line 1x15"]
+    elements = [square, vertical_line, horizontal_line]
+    names = ["Square 9x9", "Vertical Line 15x1", "Horizontal Line 1x15"]
 
-  fig, axes = plt.subplots(3, 3, figsize=(14, 12))
-  i = 0
+    fig, axes = plt.subplots(3, 3, figsize=(14, 12))
+    i = 0
 
-  for se in elements:
-      opened = opening(img, se)
-      closed = closing(img, se)
-      top_hat = img - opened
-      bottom_hat = closed - img
+    for se in elements:
+            opened = opening(img, se)
+            closed = closing(img, se)
+            top_hat = img - opened
+            bottom_hat = closed - img
 
-      show(axes[i, 0], img, f"Original ({names[i]})", vmin=0, vmax=255)
+            show(axes[i, 0], img, f"Original ({names[i]})", vmin=0, vmax=255)
 
-      show(axes[i, 1], top_hat, f"Top Hat ({names[i]})")
+            show(axes[i, 1], top_hat, f"Top Hat ({names[i]})")
 
-      show(axes[i, 2], bottom_hat, f"Bottom Hat ({names[i]})")
+            show(axes[i, 2], bottom_hat, f"Bottom Hat ({names[i]})")
 
-      i += 1
+            i += 1
 
-  plt.tight_layout()
-  plt.show()
+    plt.tight_layout()
+    plt.show()
+
 
 def q5_a_b():
     img = load_gray("keyboard.jpg")
@@ -357,6 +363,7 @@ def q5_a_b():
     show(ax, img, "Original Keyboard", vmin=0, vmax=255)
     plt.tight_layout()
     plt.show()
+
 
 def q5_a_c():
     img = load_gray("keyboard.jpg")
@@ -376,6 +383,7 @@ def q5_a_c():
 
     plt.tight_layout()
     plt.show()
+
 
 def q5_a_d(show_plot=True):
     img = load_gray("keyboard.jpg") / 255
@@ -397,6 +405,7 @@ def q5_a_d(show_plot=True):
         plt.show()
 
     return binary_img
+
 
 def fft_amplitude_phase(img):
     """Return the 2D FFT of img (unshifted) together with its amplitude and phase."""
