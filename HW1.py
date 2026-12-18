@@ -377,7 +377,7 @@ def q5_a_c():
     plt.tight_layout()
     plt.show()
 
-def q5_a_d():
+def q5_a_d(show_plot=True):
     img = load_gray("keyboard.jpg") / 255
 
     vertical_line = np.ones((8, 1), dtype=bool)
@@ -389,14 +389,14 @@ def q5_a_d():
     sum_img = eroded_vertical + eroded_horizontal
     binary_img = (sum_img > 0.2).astype(np.float64)
 
-    fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+    if show_plot:
+        fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+        show(axes[0], sum_img, "Sum Image (Vertical + Horizontal)")
+        show(axes[1], binary_img, "Binary Image (Threshold = 0.2)", vmin=0, vmax=1)
+        plt.tight_layout()
+        plt.show()
 
-    show(axes[0], sum_img, "Sum Image (Vertical + Horizontal)")
-
-    show(axes[1], binary_img, "Binary Image (Threshold = 0.2)", vmin=0, vmax=1)
-
-    plt.tight_layout()
-    plt.show()
+    return binary_img
 
 def fft_amplitude_phase(img):
     """Return the 2D FFT of img (unshifted) together with its amplitude and phase."""
@@ -739,15 +739,9 @@ def q4_g():
 
 
 def keyboard_binary():
-    """Recompute the binary keyboard image of section 5.d (sum of the two line
-    erosions, thresholded at 0.2) so that parts B and C can start from it."""
-    img = load_gray("keyboard.jpg") / 255
-
-    vertical_line = np.ones((8, 1), dtype=bool)
-    horizontal_line = np.ones((1, 8), dtype=bool)
-
-    sum_img = erode(img, vertical_line) + erode(img, horizontal_line)
-    return (sum_img > 0.2).astype(np.float64)
+    """The binary keyboard image of section 5.d, without plotting, as the
+    starting point of parts B and C."""
+    return q5_a_d(show_plot=False)
 
 
 def median_filter(img, size):
