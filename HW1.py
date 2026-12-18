@@ -16,6 +16,11 @@ def show(ax, img, title, **imshow_kwargs):
     ax.axis("off")
 
 
+def histogram(img):
+    """256-bin gray-level histogram of an image with integer values in [0, 255]."""
+    return np.bincount(np.asarray(img, dtype=np.int64).ravel(), minlength=256).astype(np.float64)
+
+
 def q1_a():
     C = 1
     GAMMA = [0.04, 0.1, 0.2, 0.4, 0.67, 1, 1.5, 2.5, 5, 10, 25]
@@ -54,27 +59,13 @@ def q1_b():
     r = np.arange(256)
     r_transformed = r * transformation
 
-    LUT = np.zeros(256)
-    for i in range(256):
-        s_transformed = C * r_transformed[i] ** GAMMA
-        LUT[i] = s_transformed * reverse_transformation
+    s_transformed = C * r_transformed ** GAMMA
+    LUT = np.clip(s_transformed * reverse_transformation, 0, 255)
 
-    LUT = np.clip(LUT, 0, 255)
+    out_img = np.round(LUT[img])
 
-    height, width = img.shape
-    out_img = np.zeros((height, width))
-    for i in range(height):
-        for j in range(width):
-            out_img[i, j] = LUT[img[i, j]]
-
-    out_img = np.round(out_img)
-
-    img_hist = np.zeros(256)
-    out_img_hist = np.zeros(256)
-    for i in range(height):
-        for j in range(width):
-            img_hist[img[i, j]] += 1
-            out_img_hist[int(out_img[i, j])] += 1
+    img_hist = histogram(img)
+    out_img_hist = histogram(out_img)
 
     fig, axes = plt.subplots(2, 2, figsize=(10, 8))
 
@@ -101,30 +92,12 @@ def q1_b():
 def q1_c():
     img = load_gray("mri_spine.jpg", dtype=np.uint8)
 
-    height, width = img.shape
-    img_hist = np.zeros(256)
-    for i in range(height):
-        for j in range(width):
-            img_hist[img[i, j]] += 1
+    img_hist = histogram(img)
+    cdf = np.cumsum(img_hist) / img_hist.sum()
 
-    counter = 0
-    img_pixel_probabilty = np.zeros(256)
-    for i in range(len(img_hist)):
-        counter += img_hist[i]
-        img_pixel_probabilty[i] = counter
-    img_pixel_probabilty = img_pixel_probabilty / counter
-
-    LUT = np.round(img_pixel_probabilty * 255)
-
-    out_img = np.zeros((height, width))
-    for i in range(height):
-        for j in range(width):
-            out_img[i, j] = LUT[img[i, j]]
-
-    out_img_hist = np.zeros(256)
-    for i in range(height):
-        for j in range(width):
-            out_img_hist[int(out_img[i, j])] += 1
+    LUT = np.round(cdf * 255)
+    out_img = LUT[img]
+    out_img_hist = histogram(out_img)
 
     r = np.arange(256)
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
@@ -152,33 +125,23 @@ def q1_d(img=None, T=5, show_plot=True):
   if img is None:
     img = load_gray("mri_spine.jpg", dtype=np.uint8)
 
-  height, width = img.shape
-  img_hist = np.zeros(256)
-  for i in range(height):
-    for j in range(width):
-      img_hist[img[i, j]] += 1
+  img_hist = histogram(img)
 
-  counter = 0
-  img_pixel_probabilty = np.zeros(256)
-  for i in range(T + 1, len(img_hist)):
-    counter += img_hist[i]
-    img_pixel_probabilty[i] = counter
+  # Cumulative distribution over the gray levels above T only; levels <= T
+  # are left unchanged by the LUT.
+  counter = img_hist[T + 1:].sum()
+  cdf = np.zeros(256)
+  cdf[T + 1:] = np.cumsum(img_hist[T + 1:])
   if counter > 0:
-    img_pixel_probabilty = img_pixel_probabilty / counter
+    cdf = cdf / counter
 
-  LUT = np.round(img_pixel_probabilty * 255)
+  LUT = np.round(cdf * 255)
   LUT[: T + 1] = np.arange(T + 1)
 
-  out_img = np.zeros((height, width))
-  for i in range(height):
-    for j in range(width):
-      out_img[i, j] = LUT[img[i, j]]
+  out_img = LUT[img]
 
   if show_plot:
-    out_img_hist = np.zeros(256)
-    for i in range(height):
-      for j in range(width):
-        out_img_hist[int(out_img[i, j])] += 1
+    out_img_hist = histogram(out_img)
 
     r = np.arange(256)
     fig, axes = plt.subplots(1, 3, figsize=(15, 4))
