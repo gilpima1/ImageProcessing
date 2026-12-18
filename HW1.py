@@ -1,7 +1,7 @@
+import cv2
 import matplotlib.pyplot as plt
 import numpy as np
 from PIL import Image
-from PIL import ImageFilter
 
 
 
@@ -943,17 +943,17 @@ def keys_eroded():
     return erode(keys_median(), np.ones((8, 8), dtype=bool))
 
 
-def sharpen(img, radius=1, percent=80):
-    """Unsharp masking, the Python equivalent of MATLAB's imsharpen.
+def sharpen(img, sigma=1.0, amount=0.8):
+    """Unsharp masking, the Python equivalent of MATLAB's imsharpen:
 
-    A Gaussian-blurred copy (standard deviation = radius) is subtracted from the
-    image and the difference is added back scaled by percent/100. The defaults
-    match imsharpen's defaults (Radius=1, Amount=0.8). Input is uint8; output is
-    a uint8 array of the same shape.
+        sharpened = img + amount * (img - gaussian_blur(img, sigma))
+
+    The blurred copy removes the fine detail, so the difference holds only the
+    edges, which are added back scaled by amount. The defaults match imsharpen's
+    (Radius=1, Amount=0.8). Input is uint8; output is uint8, saturated to [0, 255].
     """
-    pil_img = Image.fromarray(img)
-    sharpened = pil_img.filter(ImageFilter.UnsharpMask(radius=radius, percent=percent, threshold=0))
-    return np.array(sharpened)
+    blurred = cv2.GaussianBlur(img, (0, 0), sigmaX=sigma)
+    return cv2.addWeighted(img, 1 + amount, blurred, -amount, 0)
 
 
 def q5_c_g():
