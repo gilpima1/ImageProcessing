@@ -69,13 +69,9 @@ def q1_b():
 
     fig, axes = plt.subplots(2, 2, figsize=(10, 8))
 
-    axes[0, 0].imshow(img, cmap="gray", vmin=0, vmax=255)
-    axes[0, 0].set_title("Original Image")
-    axes[0, 0].axis("off")
+    show(axes[0, 0], img, "Original Image", vmin=0, vmax=255)
 
-    axes[0, 1].imshow(out_img, cmap="gray", vmin=0, vmax=255)
-    axes[0, 1].set_title(f"Output Image ($\\gamma={GAMMA}, c={C}$)")
-    axes[0, 1].axis("off")
+    show(axes[0, 1], out_img, f"Output Image ($\\gamma={GAMMA}, c={C}$)", vmin=0, vmax=255)
 
     axes[1, 0].bar(r, img_hist, width=1)
     axes[1, 0].set_title("Original Histogram")
@@ -110,9 +106,7 @@ def q1_c():
     axes[0].set_ylim(0, 255)
     axes[0].grid(True, alpha=0.3)
 
-    axes[1].imshow(out_img, cmap="gray", vmin=0, vmax=255)
-    axes[1].set_title("Equalized Image")
-    axes[1].axis("off")
+    show(axes[1], out_img, "Equalized Image", vmin=0, vmax=255)
 
     axes[2].bar(r, out_img_hist, width=1)
     axes[2].set_title("Equalized Histogram")
@@ -154,9 +148,7 @@ def q1_d(img=None, T=5, show_plot=True):
     axes[0].set_ylim(0, 255)
     axes[0].grid(True, alpha=0.3)
 
-    axes[1].imshow(out_img, cmap="gray", vmin=0, vmax=255)
-    axes[1].set_title(f"Thresholded Equalized Image (T={T})")
-    axes[1].axis("off")
+    show(axes[1], out_img, f"Thresholded Equalized Image (T={T})", vmin=0, vmax=255)
 
     axes[2].bar(r, out_img_hist, width=1)
     axes[2].set_title("Equalized Histogram")
@@ -194,10 +186,8 @@ def q1_e():
   plt.tight_layout()
   plt.show()
 
-  plt.figure(figsize=(6, 6))
-  plt.imshow(out_img, cmap="gray", vmin=0, vmax=255)
-  plt.title("Block-wise Thresholded Equalization")
-  plt.axis("off")
+  fig, ax = plt.subplots(figsize=(6, 6))
+  show(ax, out_img, "Block-wise Thresholded Equalization", vmin=0, vmax=255)
   plt.show()
 
 def q2_a():
@@ -209,17 +199,11 @@ def q2_a():
 
   fig, axes = plt.subplots(1, 3, figsize=(15, 4))
 
-  axes[0].imshow(img, cmap="gray", vmin=0, vmax=255)
-  axes[0].set_title("Original Image")
-  axes[0].axis("off")
+  show(axes[0], img, "Original Image", vmin=0, vmax=255)
 
-  axes[1].imshow(magnitude_spectrum, cmap="gray")
-  axes[1].set_title("Fourier Magnitude Spectrum")
-  axes[1].axis("off")
+  show(axes[1], magnitude_spectrum, "Fourier Magnitude Spectrum")
 
-  axes[2].imshow(np.log(1 + magnitude_spectrum), cmap="gray")
-  axes[2].set_title("Fourier Log Magnitude Spectrum")
-  axes[2].axis("off")
+  show(axes[2], np.log(1 + magnitude_spectrum), "Fourier Log Magnitude Spectrum")
 
   plt.tight_layout()
   plt.show()
@@ -419,17 +403,11 @@ def q5_a_a():
       top_hat = img - opened
       bottom_hat = closed - img
 
-      axes[i, 0].imshow(img, cmap="gray", vmin=0, vmax=255)
-      axes[i, 0].set_title(f"Original ({names[i]})")
-      axes[i, 0].axis("off")
+      show(axes[i, 0], img, f"Original ({names[i]})", vmin=0, vmax=255)
 
-      axes[i, 1].imshow(top_hat, cmap="gray")
-      axes[i, 1].set_title(f"Top Hat ({names[i]})")
-      axes[i, 1].axis("off")
+      show(axes[i, 1], top_hat, f"Top Hat ({names[i]})")
 
-      axes[i, 2].imshow(bottom_hat, cmap="gray")
-      axes[i, 2].set_title(f"Bottom Hat ({names[i]})")
-      axes[i, 2].axis("off")
+      show(axes[i, 2], bottom_hat, f"Bottom Hat ({names[i]})")
 
       i += 1
 
@@ -439,10 +417,8 @@ def q5_a_a():
 def q5_a_b():
     img = load_gray("keyboard.jpg")
 
-    plt.figure(figsize=(8, 6))
-    plt.imshow(img, cmap="gray", vmin=0, vmax=255)
-    plt.title("Original Keyboard")
-    plt.axis("off")
+    fig, ax = plt.subplots(figsize=(8, 6))
+    show(ax, img, "Original Keyboard", vmin=0, vmax=255)
     plt.tight_layout()
     plt.show()
 
@@ -458,13 +434,9 @@ def q5_a_c():
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 6))
 
-    axes[0].imshow(eroded_vertical, cmap="gray", vmin=0, vmax=255)
-    axes[0].set_title("Erode - Vertical Line (8x1)")
-    axes[0].axis("off")
+    show(axes[0], eroded_vertical, "Erode - Vertical Line (8x1)", vmin=0, vmax=255)
 
-    axes[1].imshow(eroded_horizontal, cmap="gray", vmin=0, vmax=255)
-    axes[1].set_title("Erode - Horizontal Line (1x8)")
-    axes[1].axis("off")
+    show(axes[1], eroded_horizontal, "Erode - Horizontal Line (1x8)", vmin=0, vmax=255)
 
     plt.tight_layout()
     plt.show()
@@ -483,13 +455,9 @@ def q5_a_d():
 
     fig, axes = plt.subplots(1, 2, figsize=(12, 6))
 
-    axes[0].imshow(sum_img, cmap="gray")
-    axes[0].set_title("Sum Image (Vertical + Horizontal)")
-    axes[0].axis("off")
+    show(axes[0], sum_img, "Sum Image (Vertical + Horizontal)")
 
-    axes[1].imshow(binary_img, cmap="gray", vmin=0, vmax=1)
-    axes[1].set_title("Binary Image (Threshold = 0.2)")
-    axes[1].axis("off")
+    show(axes[1], binary_img, "Binary Image (Threshold = 0.2)", vmin=0, vmax=1)
 
     plt.tight_layout()
     plt.show()
