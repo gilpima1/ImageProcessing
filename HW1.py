@@ -190,27 +190,60 @@ def q1_e():
   show(ax, out_img, "Block-wise Thresholded Equalization", vmin=0, vmax=255)
   plt.show()
 
-def q2_a():
+def uma_spectrum():
+  """Uma.jpg (uint8) with its fftshift-ed 2D FFT and the magnitude of that spectrum."""
   img = load_gray("Uma.jpg", dtype=np.uint8)
+  F_shifted = np.fft.fftshift(np.fft.fft2(img))
+  return img, F_shifted, np.abs(F_shifted)
 
-  F = np.fft.fft2(img)
-  F_shift = np.fft.fftshift(F)
-  magnitude_spectrum = np.abs(F_shift)
 
-  fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+def dominant_indices(magnitude, axis, frac=0.05):
+  """Indices of the `frac` most dominant lines of the spectrum: columns for
+  axis=0, rows for axis=1, ranked by the sum of the magnitude along the line."""
+  line_sums = np.sum(magnitude, axis=axis)
+  count = int(np.round(frac * len(line_sums)))
+  return np.argsort(line_sums)[::-1][:count]
 
-  show(axes[0], img, "Original Image", vmin=0, vmax=255)
 
-  show(axes[1], magnitude_spectrum, "Fourier Magnitude Spectrum")
+def show_filtered_spectrum(F_filtered, title):
+  """Three panels: magnitude of the filtered (shifted) spectrum, its log, and
+  the image reconstructed from it by the inverse FFT."""
+  img_reconstructed = np.abs(np.fft.ifft2(np.fft.ifftshift(F_filtered)))
 
-  show(axes[2], np.log(1 + magnitude_spectrum), "Fourier Log Magnitude Spectrum")
+  fig, axes = plt.subplots(1, 3, figsize=(16, 5))
+
+  axes[0].imshow(np.abs(F_filtered), cmap="gray")
+  axes[0].set_title(title)
+  axes[0].set_xlabel("u")
+  axes[0].set_ylabel("v")
+
+  axes[1].imshow(np.log(1 + np.abs(F_filtered)), cmap="gray")
+  axes[1].set_title("Filtered 2D FFT Log Magnitude")
+  axes[1].set_xlabel("u")
+  axes[1].set_ylabel("v")
+
+  axes[2].imshow(img_reconstructed, cmap="gray", vmin=0, vmax=255)
+  axes[2].set_title("Reconstructed Image (Inverse FFT)")
+  axes[2].set_xlabel("X")
+  axes[2].set_ylabel("Y")
 
   plt.tight_layout()
   plt.show()
 
+
+def q2_a():
+  img, F_shifted, magnitude_spectrum = uma_spectrum()
+
+  fig, axes = plt.subplots(1, 3, figsize=(15, 4))
+  show(axes[0], img, "Original Image", vmin=0, vmax=255)
+  show(axes[1], magnitude_spectrum, "Fourier Magnitude Spectrum")
+  show(axes[2], np.log(1 + magnitude_spectrum), "Fourier Log Magnitude Spectrum")
+  plt.tight_layout()
+  plt.show()
+
+
 def q2_b():
-  img = load_gray("Uma.jpg", dtype=np.uint8)
-  F_shifted = np.fft.fftshift(np.fft.fft2(img))
+  _, F_shifted, _ = uma_spectrum()
 
   rows, cols = F_shifted.shape
   center_r, center_c = rows // 2, cols // 2
@@ -226,99 +259,37 @@ def q2_b():
   F_filtered[r_start:r_end, :] = F_shifted[r_start:r_end, :]
   F_filtered[:, c_start:c_end] = F_shifted[:, c_start:c_end]
 
-  img_reconstructed = np.abs(np.fft.ifft2(np.fft.ifftshift(F_filtered)))
+  show_filtered_spectrum(F_filtered, "Filtered 2D FFT Magnitude (5% Low Freqs)")
 
-  fig, axes = plt.subplots(1, 3, figsize=(16, 5))
-
-  axes[0].imshow(np.abs(F_filtered), cmap="gray")
-  axes[0].set_title("Filtered 2D FFT Magnitude (5% Low Freqs)")
-  axes[0].set_xlabel("u")
-  axes[0].set_ylabel("v")
-
-  axes[1].imshow(np.log(1 + np.abs(F_filtered)), cmap="gray")
-  axes[1].set_title("Filtered 2D FFT Log Magnitude")
-  axes[1].set_xlabel("u")
-  axes[1].set_ylabel("v")
-
-  axes[2].imshow(img_reconstructed, cmap="gray", vmin=0, vmax=255)
-  axes[2].set_title("Reconstructed Image (Inverse FFT)")
-  axes[2].set_xlabel("X")
-  axes[2].set_ylabel("Y")
-
-  plt.tight_layout()
-  plt.show()
 
 def q2_c():
-  img = load_gray("Uma.jpg", dtype=np.uint8)
-
-  F = np.fft.fft2(img)
-  F_shift = np.fft.fftshift(F)
-  magnitude_spectrum = np.abs(F_shift)
-
-  col_sums = np.sum(magnitude_spectrum, axis=0)
-  num_cols = int(np.round(0.05 * len(col_sums)))
-  dominant_cols = np.argsort(col_sums)[::-1][:num_cols]
-
+  _, _, magnitude_spectrum = uma_spectrum()
+  dominant_cols = dominant_indices(magnitude_spectrum, axis=0)
   print(dominant_cols)
   return dominant_cols
 
+
 def q2_d():
-  img = load_gray("Uma.jpg", dtype=np.uint8)
-
-  F = np.fft.fft2(img)
-  F_shift = np.fft.fftshift(F)
-  magnitude_spectrum = np.abs(F_shift)
-
-  row_sums = np.sum(magnitude_spectrum, axis=1)
-  num_rows = int(np.round(0.05 * len(row_sums)))
-  dominant_rows = np.argsort(row_sums)[::-1][:num_rows]
-
+  _, _, magnitude_spectrum = uma_spectrum()
+  dominant_rows = dominant_indices(magnitude_spectrum, axis=1)
   print(dominant_rows)
   return dominant_rows
 
+
 def q2_e():
-  img = load_gray("Uma.jpg", dtype=np.uint8)
-  F_shifted = np.fft.fftshift(np.fft.fft2(img))
-  magnitude_spectrum = np.abs(F_shifted)
-
-  col_sums = np.sum(magnitude_spectrum, axis=0)
-  num_cols = int(np.round(0.05 * len(col_sums)))
-  dominant_cols = np.argsort(col_sums)[::-1][:num_cols]
-
-  row_sums = np.sum(magnitude_spectrum, axis=1)
-  num_rows = int(np.round(0.05 * len(row_sums)))
-  dominant_rows = np.argsort(row_sums)[::-1][:num_rows]
+  _, F_shifted, magnitude_spectrum = uma_spectrum()
+  dominant_cols = dominant_indices(magnitude_spectrum, axis=0)
+  dominant_rows = dominant_indices(magnitude_spectrum, axis=1)
 
   F_filtered = np.zeros_like(F_shifted, dtype=complex)
   F_filtered[dominant_rows, :] = F_shifted[dominant_rows, :]
   F_filtered[:, dominant_cols] = F_shifted[:, dominant_cols]
 
-  img_reconstructed = np.abs(np.fft.ifft2(np.fft.ifftshift(F_filtered)))
+  show_filtered_spectrum(F_filtered, "Filtered 2D FFT Magnitude (Dominant Rows & Cols)")
 
-  fig, axes = plt.subplots(1, 3, figsize=(16, 5))
-
-  axes[0].imshow(np.abs(F_filtered), cmap="gray")
-  axes[0].set_title("Filtered 2D FFT Magnitude (Dominant Rows & Cols)")
-  axes[0].set_xlabel("u")
-  axes[0].set_ylabel("v")
-
-  axes[1].imshow(np.log(1 + np.abs(F_filtered)), cmap="gray")
-  axes[1].set_title("Filtered 2D FFT Log Magnitude")
-  axes[1].set_xlabel("u")
-  axes[1].set_ylabel("v")
-
-  axes[2].imshow(img_reconstructed, cmap="gray", vmin=0, vmax=255)
-  axes[2].set_title("Reconstructed Image (Inverse FFT)")
-  axes[2].set_xlabel("X")
-  axes[2].set_ylabel("Y")
-
-  plt.tight_layout()
-  plt.show()
 
 def q2_f():
-  img = load_gray("Uma.jpg", dtype=np.uint8)
-  F_shifted = np.fft.fftshift(np.fft.fft2(img))
-  magnitude_spectrum = np.abs(F_shifted)
+  _, F_shifted, magnitude_spectrum = uma_spectrum()
 
   num_keep = int(np.round(0.10 * magnitude_spectrum.size))
   flat_indices = np.argsort(magnitude_spectrum.ravel())[::-1][:num_keep]
@@ -328,27 +299,8 @@ def q2_f():
   mask = mask.reshape(magnitude_spectrum.shape)
 
   F_filtered = np.where(mask, F_shifted, 0)
-  img_reconstructed = np.abs(np.fft.ifft2(np.fft.ifftshift(F_filtered)))
+  show_filtered_spectrum(F_filtered, "Filtered 2D FFT Magnitude (Top 10% 2D Freqs)")
 
-  fig, axes = plt.subplots(1, 3, figsize=(16, 5))
-
-  axes[0].imshow(np.abs(F_filtered), cmap="gray")
-  axes[0].set_title("Filtered 2D FFT Magnitude (Top 10% 2D Freqs)")
-  axes[0].set_xlabel("u")
-  axes[0].set_ylabel("v")
-
-  axes[1].imshow(np.log(1 + np.abs(F_filtered)), cmap="gray")
-  axes[1].set_title("Filtered 2D FFT Log Magnitude")
-  axes[1].set_xlabel("u")
-  axes[1].set_ylabel("v")
-
-  axes[2].imshow(img_reconstructed, cmap="gray", vmin=0, vmax=255)
-  axes[2].set_title("Reconstructed Image (Inverse FFT)")
-  axes[2].set_xlabel("X")
-  axes[2].set_ylabel("Y")
-
-  plt.tight_layout()
-  plt.show()
 
 def erode(img, se):
   H, W = img.shape
