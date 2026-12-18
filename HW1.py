@@ -689,29 +689,26 @@ def shift_image(img, dx, dy, wrap=False):
     return shift_fractional(shifted, fx, fy, wrap)
 
 
+def show_pair(img, result, title, original_title="Original", vmax=1):
+    """Two panels side by side: the original image and a result, both shown in [0, vmax]."""
+    fig, axes = plt.subplots(1, 2, figsize=(10, 5.5))
+    show(axes[0], img, original_title, vmin=0, vmax=vmax)
+    show(axes[1], result, title, vmin=0, vmax=vmax)
+    plt.tight_layout()
+    plt.show()
+
+
 def q4_a():
     # Demonstration of the sub-pixel shift on cameraman: the result is slightly
     # blurred because every output pixel is a weighted mix of 4 neighbours.
     img = load_gray("cameraman.jpg") / 255
-    shifted = shift_fractional(img, 0.5, 0.5)
-
-    fig, axes = plt.subplots(1, 2, figsize=(10, 5.5))
-    show(axes[0], img, "Original", vmin=0, vmax=1)
-    show(axes[1], shifted, "Shifted by [dx, dy] = [0.5, 0.5] (bilinear)", vmin=0, vmax=1)
-    plt.tight_layout()
-    plt.show()
+    show_pair(img, shift_fractional(img, 0.5, 0.5), "Shifted by [dx, dy] = [0.5, 0.5] (bilinear)")
 
 
 def q4_b():
     # Demonstration of the general shift with a mixed integer + fractional shift.
     img = load_gray("cameraman.jpg") / 255
-    shifted = shift_image(img, 20.5, -10.25)
-
-    fig, axes = plt.subplots(1, 2, figsize=(10, 5.5))
-    show(axes[0], img, "Original", vmin=0, vmax=1)
-    show(axes[1], shifted, "Shifted by [dx, dy] = [20.5, -10.25]", vmin=0, vmax=1)
-    plt.tight_layout()
-    plt.show()
+    show_pair(img, shift_image(img, 20.5, -10.25), "Shifted by [dx, dy] = [20.5, -10.25]")
 
 
 def q4_c():
@@ -719,13 +716,8 @@ def q4_c():
     dx, dy = 170.3, 130.8
 
     shifted = shift_image(img, dx, dy)
-
-    fig, axes = plt.subplots(1, 2, figsize=(10, 5.5))
-    show(axes[0], img, f"Original ({img.shape[1]}x{img.shape[0]})", vmin=0, vmax=1)
-    show(axes[1], shifted, f"Shifted by [dx, dy] = [{dx}, {dy}] (same size, zero fill)", vmin=0, vmax=1)
-    plt.tight_layout()
-    plt.show()
-
+    show_pair(img, shifted, f"Shifted by [dx, dy] = [{dx}, {dy}] (same size, zero fill)",
+              original_title=f"Original ({img.shape[1]}x{img.shape[0]})")
     return shifted
 
 
