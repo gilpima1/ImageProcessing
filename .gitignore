@@ -1,3 +1,8 @@
 # Word lock and temp files
 ~$*
 *.tmp
+
+# Submission files with personal details: shared through the ZIP, never through the public repo
+readme.txt
+digital_image_processing_WET1.pdf
+*.zip
